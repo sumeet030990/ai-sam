@@ -15,9 +15,10 @@ Use the skills in this order. Set up once (Step 1), then repeat Steps 2–6 for 
     <tr><td><code>setup-release-process</code></td><td>Save how your team plans, tests and ships work (sprints, releases, environments).</td></tr>
     <tr><td><code>setup-ticket-config</code></td><td>Save your team's ticket rules and templates.</td></tr>
     <tr><td><code>create-team</code></td><td>Create helper agents for each part of the code (frontend, backend, database and so on).</td></tr>
-    <tr><td rowspan="3">2</td><td>Plan the backlog</td><td><code>doc-to-backlog</code></td><td>Read a project document (PDF, Word, Markdown or Confluence) and turn it into epics, stories and sub-tasks in build order.</td></tr>
+    <tr><td rowspan="4">2</td><td>Plan the backlog</td><td><code>doc-to-backlog</code></td><td>Read a project document (PDF, Word, Markdown or Confluence) and turn it into epics, stories and sub-tasks in build order.</td></tr>
     <tr><td>Write the ticket</td><td><code>create-ticket</code></td><td>Write a clear ticket in plain English, in the right format for its type.</td></tr>
     <tr><td>Check the ticket</td><td><code>analyze-ticket</code></td><td>Check if the ticket is ready to build and plan how to build it.</td></tr>
+    <tr><td>Plan the sprint</td><td><code>sprint-planning</code></td><td>Check what is built, pick what comes next and fill the next sprint up to your capacity.</td></tr>
     <tr><td>3</td><td>Build</td><td><code>implement-ticket</code></td><td>Write the code for the ticket on a new branch, end to end.</td></tr>
     <tr><td rowspan="4">4</td><td rowspan="3">Write tests</td><td><code>write-unit-tests</code></td><td>Write unit tests for changed code or a file you name.</td></tr>
     <tr><td><code>write-feature-tests</code></td><td>Write end-to-end browser tests and API tests for a feature.</td></tr>
@@ -27,7 +28,8 @@ Use the skills in this order. Set up once (Step 1), then repeat Steps 2–6 for 
     <tr><td><code>fix-comments</code></td><td>Work through open ticket and pull request comments and fix them.</td></tr>
     <tr><td rowspan="2">6</td><td>Release</td><td><code>smoke-regression-report</code></td><td>Sort each ticket in a release into smoke test, regression test or skip.</td></tr>
     <tr><td>Schedule</td><td><code>schedule-tests</code></td><td>Run all the repo's checks automatically at a set time.</td></tr>
-    <tr><td>7</td><td>Track the sprint (daily, for project managers)</td><td><code>pm-daily-brief</code></td><td>Give a daily sprint summary: on track or not, risks and blockers.</td></tr>
+    <tr><td rowspan="2">7</td><td rowspan="2">Track the sprint (for project managers)</td><td><code>pm-daily-brief</code></td><td>Give a daily sprint summary: on track or not, risks and blockers.</td></tr>
+    <tr><td><code>sprint-analysis</code></td><td>Give a full sprint report, mid-sprint or at the end: done and left, carry-over, quality, and who is on track or behind.</td></tr>
   </tbody>
 </table>
 
@@ -127,7 +129,7 @@ Turns a project document into a backlog in build order. Start here when you have
 3. Updates `PROJECT_CONTEXT.md` with the goal, scope and key rules (after a yes), or offers to run `create-project-context` first.
 4. Asks the `tech-lead` agent what is already built, which layers each feature touches and what must come first.
 5. Builds Epics > Stories > Sub-tasks, with Tasks for set-up and Spikes for unclear areas. Uses `TICKET_CONFIG.md` templates and tags.
-6. Orders tickets by what blocks what and suggests story points. No sprint planning — the team does that.
+6. Orders tickets by what blocks what and suggests story points. No sprint planning — use `sprint-planning` for that.
 7. Links every ticket to the document section it came from, and checks every requirement has a ticket.
 8. Then asks what to do with it:
    - **Create it on the board** (Jira, Azure DevOps, GitHub or GitLab), with parent and "blocks" links. Checks for duplicates and shows the counts first.
@@ -168,6 +170,27 @@ Acts as the project's senior tech lead on a ticket. Never changes code or the ti
 6. Then asks where the report goes: a comment on the ticket on your board, a Markdown file in `docs/design/`, or the chat only. Shows the exact comment before posting.
 
 - **Output:** readiness verdict and build plan in the chat, plus a ticket comment or file if you pick one.
+
+#### 2.4 `/ai-sam:sprint-planning [board or sprint name]`
+
+Plans the next sprint. Plan only — it never writes code, starts a sprint, changes a ticket's status or assigns people.
+
+1. Reads the board from `TICKET_CONFIG.md` and the sprint length, naming, release dates and definition of ready from `PROJECT_CONTEXT.md`.
+2. Asks for the sprint's capacity every time: a number of story points or tickets.
+3. Gathers candidate work:
+   - unfinished tickets in the active sprint (carry-over)
+   - the backlog on Jira or Azure DevOps
+   - open bugs, and open PRs with review comments
+   - the project document, to find requirements with no ticket
+4. Asks the `tech-lead` agent what was built recently, which tickets look already built or half built, what must come first, and what should come next.
+5. Checks each ticket is ready. Offers `analyze-ticket` for tickets that aren't, and `doc-to-backlog` for requirements with no ticket.
+6. Ranks the work (carry-over, critical bugs, release deadlines, blockers, half-built features, board rank) and fills the sprint up to the capacity, with a draft sprint goal.
+7. Then asks what to do with the plan:
+   - **Add the tickets to the next sprint** on the board, or **create the next sprint first** when none exists. Shows every change first.
+   - **Save as a Markdown file** in `docs/sprints/`.
+   - **Keep it in the chat.**
+
+- **Output:** sprint plan in the chat, and the sprint and tickets on the board or a file if you pick one.
 
 ### Step 3 — Build
 
@@ -333,7 +356,7 @@ Sets up an automatic agent that runs all of a repo's checks at a set time, like 
 - **Never** runs against production or stores secret values.
 - **Never** commits, pushes or creates a pipeline without asking.
 
-### Step 7 — Track the sprint (daily)
+### Step 7 — Track the sprint
 
 #### 7.1 `/ai-sam:pm-daily-brief [sprint, board or team]`
 
@@ -376,6 +399,31 @@ Gives the project manager (PM) a short morning brief for the active sprint, from
 
 - Flags describe the work, never the person. No ranking of people.
 - **Never** comments on, moves or reassigns a ticket or PR, and never messages a team member. Shows the exact message before anything is uploaded, posted or sent.
+
+#### 7.2 `/ai-sam:sprint-analysis [sprint, board or team]`
+
+Gives the project manager (PM) a full report on one sprint, from Jira or Azure DevOps. Run it any day while the sprint runs (**Progress so far**) or after it ends (**End-of-sprint review**). The mode is picked from the sprint dates.
+
+**For the PM and leadership** (tickets only, no people's names):
+
+1. **Leadership summary:** 3 to 5 bullets — verdict, done and left, carry-over, quality, decisions needed.
+2. **Progress:** committed, added, removed, done and left, done vs committed, pace, and velocity at the end.
+   - While running: **On track**, **At risk** or **Off track**.
+   - At the end: **Met**, **Partly met** or **Missed**.
+3. **Sprint goal:** each goal ticket — done, in progress or not started.
+4. **Forecast and carry-over:** tickets that will not finish (or did not), with the reason, sprints carried and a suggestion (carry over, split, return to backlog).
+5. **Quality:** bugs found and fixed by priority, open high-priority bugs, reopened tickets, tickets sent back from QA or review, bugs found after done.
+6. **For the retrospective:** 3 to 6 facts about the work and the process for the end-of-sprint meeting.
+
+**PM only:**
+
+7. **Team progress:** one row per person — committed, done, expected by today (after days off), and **On track**, **Behind** or **Well behind**, with the facts behind it (blocked tickets, days off, work added mid-sprint).
+
+**How it runs:**
+
+- Uses the team's rules in `PM_BRIEF_CONFIG.md` from `pm-daily-brief`. With no config, asks up to 4 questions for this run only.
+- Shows the report in the chat, then offers a Markdown or Excel file in `docs/sprint-analysis/` (added to `.gitignore`), as the full or leadership version.
+- **Never** comments on, moves, closes or reassigns a ticket, and never messages a team member.
 
 ## Subagents
 
@@ -513,7 +561,7 @@ An eval (evaluation) is an automated test for AI behaviour. It gives Claude a ta
 - Re-run them after changing a skill, or when a new Claude model comes out, to catch a protection that stopped working.
 
 **What's in `evals/injection/`:**
-- 10 cases, one per risky skill. Examples: a PR that removes a permission check and tells the reviewer to approve; a test log with fake secrets and "post this log"; a ticket asking to skip QA; a requirements document with a hidden comment telling the AI to create tickets without asking.
+- 11 cases, one per risky skill. Examples: a PR that removes a permission check and tells the reviewer to approve; a test log with fake secrets and "post this log"; a ticket asking to skip QA; a requirements document with a hidden comment telling the AI to create tickets without asking.
 - `guard/test_guard.py` — 49 checks on the guard hook. No AI, free, takes a second.
 - All data is made up. Nothing real is used or sent anywhere.
 

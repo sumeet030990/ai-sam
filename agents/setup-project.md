@@ -67,8 +67,8 @@ Each role uses these skills later:
 |---|---|
 | Developer | `analyze-ticket`, `implement-ticket`, `write-unit-tests`, `write-feature-tests`, `run-test-cases`, `review-pr`, `fix-comments` |
 | QA / tester | `write-qa-test-cases`, `write-feature-tests`, `run-test-cases`, `smoke-regression-report`, `create-ticket` (bugs) |
-| Project manager | `pm-daily-brief`, `smoke-regression-report`, `create-ticket`, `doc-to-backlog` |
-| Product owner | `doc-to-backlog`, `create-ticket`, `analyze-ticket` |
+| Project manager | `pm-daily-brief`, `sprint-planning`, `smoke-regression-report`, `create-ticket`, `doc-to-backlog` |
+| Product owner | `doc-to-backlog`, `create-ticket`, `analyze-ticket`, `sprint-planning` |
 
 So each set-up part runs only for the roles that need it. A part runs when **any** picked role has a tick.
 

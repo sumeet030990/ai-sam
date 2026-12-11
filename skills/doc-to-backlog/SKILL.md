@@ -354,3 +354,4 @@ Finish with one short block:
 - **Created:** <n> epics, <n> stories, <n> sub-tasks on `<project>` — <link to the board or first epic>. Or **Saved to:** `<folder>` — <n> epic folders, <n> ticket files and `README.md` (the index).
 - **Project context:** Updated `<path>` / Not changed.
 - **Next:** run `/ai-sam:analyze-ticket <first story key>` on the first stories in the build order to check each is ready, and settle the **Open questions** with the product owner.
+- **Then:** run `/ai-sam:sprint-planning` to pick the next sprint's tickets from this backlog.

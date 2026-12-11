@@ -15,7 +15,7 @@ Use the skills in this order. Set up once (Step 1), then repeat Steps 2–6 for 
     <tr><td><code>setup-release-process</code></td><td>Save how your team plans, tests and ships work (sprints, releases, environments).</td></tr>
     <tr><td><code>setup-ticket-config</code></td><td>Save your team's ticket rules and templates.</td></tr>
     <tr><td><code>create-team</code></td><td>Create helper agents for each part of the code (frontend, backend, database and so on).</td></tr>
-    <tr><td rowspan="3">2</td><td>Plan the backlog</td><td><code>doc-to-backlog</code></td><td>Read a project document (PDF, Word, Markdown or Confluence) and turn it into ordered epics, stories and sub-tasks with a sprint plan.</td></tr>
+    <tr><td rowspan="3">2</td><td>Plan the backlog</td><td><code>doc-to-backlog</code></td><td>Read a project document (PDF, Word, Markdown or Confluence) and turn it into epics, stories and sub-tasks in build order.</td></tr>
     <tr><td>Write the ticket</td><td><code>create-ticket</code></td><td>Write a clear ticket in plain English, in the right format for its type.</td></tr>
     <tr><td>Check the ticket</td><td><code>analyze-ticket</code></td><td>Check if the ticket is ready to build and plan how to build it.</td></tr>
     <tr><td>3</td><td>Build</td><td><code>implement-ticket</code></td><td>Write the code for the ticket on a new branch, end to end.</td></tr>
@@ -127,14 +127,14 @@ Turns a project document into a backlog in build order. Start here when you have
 3. Updates `PROJECT_CONTEXT.md` with the goal, scope and key rules (after a yes), or offers to run `create-project-context` first.
 4. Asks the `tech-lead` agent what is already built, which layers each feature touches and what must come first.
 5. Builds Epics > Stories > Sub-tasks, with Tasks for set-up and Spikes for unclear areas. Uses `TICKET_CONFIG.md` templates and tags.
-6. Orders tickets by what blocks what, suggests story points, and fills a sprint plan from your velocity and the sprint length in the release process.
+6. Orders tickets by what blocks what and suggests story points. No sprint planning — the team does that.
 7. Links every ticket to the document section it came from, and checks every requirement has a ticket.
 8. Then asks what to do with it:
    - **Create it on the board** (Jira, Azure DevOps, GitHub or GitLab), with parent and "blocks" links. Checks for duplicates and shows the counts first.
-   - **Save as a Markdown file** in `docs/backlog/`.
+   - **Save as Markdown files** in `docs/backlog/<document name>/` — a folder per epic and a subfolder per story, one file per ticket, numbered `1` (epic), `1.1` (story), `1.1.1` (sub-task), plus a `README.md` index. On a board, the tracker's normal hierarchy is used instead.
    - **Keep it in the chat.**
 
-- **Output:** backlog outline and sprint plan in the chat, an updated `PROJECT_CONTEXT.md` if you agree, and the tickets on the board or a file if you pick one.
+- **Output:** backlog outline in build order in the chat, an updated `PROJECT_CONTEXT.md` if you agree, and the tickets on the board or as files if you pick that.
 
 #### 2.2 `/ai-sam:create-ticket`
 

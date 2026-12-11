@@ -1,11 +1,11 @@
 ---
 name: doc-to-backlog
-description: Read a project document — a PDF, Word file (.docx), Markdown or text file, or a Confluence page — understand the project it describes, and turn it into a sequenced backlog of Epics, Stories and Sub-tasks. Pulls out the goal, users, features, business rules, non-functional needs (speed, security, accessibility), integrations, scope and open questions, and shows what it understood before planning. Updates PROJECT_CONTEXT.md with the goal, scope and key rules when one exists (after a yes), or offers to run create-project-context first. Uses the tech-lead subagent to check the repo, so tickets skip work that is already built and sub-tasks name the right layer (frontend, backend, database). Orders tickets by what blocks what, suggests story points for the team to confirm, and fills a sprint-by-sprint plan from the team's velocity and the sprint length saved by setup-release-process. Writes each ticket with the team's templates, summary tags and acceptance criteria style from TICKET_CONFIG.md, or create-ticket's standard templates. Every ticket points back to the document section it came from, and every requirement is checked to have a ticket. Once the backlog is approved, asks whether to create it on the team's board (Jira, Azure DevOps, GitHub or GitLab, with parent and "blocks" links), save it as a Markdown file, or keep it in the chat. Use when the user says "create a backlog from this document", "turn this spec into tickets", "read this PRD and create stories", "break this requirements doc into epics and stories", "plan the sprints from this document", or runs /ai-sam:doc-to-backlog <file or Confluence link>. Creates nothing in the tracker and changes no file without a yes.
+description: Read a project document — a PDF, Word file (.docx), Markdown or text file, or a Confluence page — understand the project it describes, and turn it into a sequenced backlog of Epics, Stories and Sub-tasks. Pulls out the goal, users, features, business rules, non-functional needs (speed, security, accessibility), integrations, scope and open questions, and shows what it understood before planning. Updates PROJECT_CONTEXT.md with the goal, scope and key rules when one exists (after a yes), or offers to run create-project-context first. Uses the tech-lead subagent to check the repo, so tickets skip work that is already built and sub-tasks name the right layer (frontend, backend, database). Orders tickets by what blocks what and suggests story points for the team to confirm. Does no sprint planning. Writes each ticket with the team's templates, summary tags and acceptance criteria style from TICKET_CONFIG.md, or create-ticket's standard templates. Every ticket points back to the document section it came from, and every requirement is checked to have a ticket. Once the backlog is approved, asks whether to create it on the team's board (Jira, Azure DevOps, GitHub or GitLab, with parent and "blocks" links), save it as Markdown files (one file per ticket, plus an index), or keep it in the chat. Use when the user says "create a backlog from this document", "turn this spec into tickets", "read this PRD and create stories", "break this requirements doc into epics and stories", or runs /ai-sam:doc-to-backlog <file or Confluence link>. Creates nothing in the tracker and changes no file without a yes.
 ---
 
 # Doc to Backlog
 
-Read a project document, understand it, update the project context, and turn it into a backlog of Epics, Stories and Sub-tasks in the order they must be built, with a sprint plan. Then ask whether to create it on the team's board or save it as a file.
+Read a project document, understand it, update the project context, and turn it into a backlog of Epics, Stories and Sub-tasks in the order they must be built. Then ask whether to create it on the team's board or save it as files, one per ticket. Sprint planning is left to the team.
 
 ## Ground rules
 
@@ -22,8 +22,9 @@ Read a project document, understand it, update the project context, and turn it 
   3. **One call per step.** Put every question a step needs into one AskUserQuestion call (up to 4), not one call each.
   4. **Confirm once.** When a step has several small choices, show the plan with the defaults filled in and ask once: Go ahead (Recommended), or change something.
   5. **Always ask before** anything that commits, pushes, posts, sends, uploads, deletes, installs or overwrites, and for real decisions the code and ticket can't settle. Every other question in the steps below is skipped when points 1 and 2 already answer it.
-- **Read-only until the user says yes.** Don't write code. The only writes are `PROJECT_CONTEXT.md` (Step 4), the backlog file and the tickets on the board (Step 8), and the `## Board` section of `TICKET_CONFIG.md` — each only after the user picks it and says yes.
-- **Story points are suggestions.** The skill suggests them; the team confirms them. Velocity (how many points the team finishes per sprint) is a fact — ask for it, never default it.
+- **Read-only until the user says yes.** Don't write code. The only writes are `PROJECT_CONTEXT.md` (Step 4), the backlog files and the tickets on the board (Step 8), and the `## Board` section of `TICKET_CONFIG.md` — each only after the user picks it and says yes.
+- **Story points are suggestions.** The skill suggests them; the team confirms them.
+- **No sprint planning.** Don't ask for velocity, don't fill sprints and don't set sprint fields. The team plans sprints from the ordered backlog.
 - **No personal or secret data.** Never ask for, copy or repeat:
   - names tied to records, email addresses, phone numbers, home addresses, dates of birth
   - government IDs, bank or card numbers, tax, income, medical or case/application records
@@ -81,12 +82,11 @@ Read these quietly. Don't ask about their settings — just follow them.
 
 1. **Repo root** — `git rev-parse --show-toplevel` (the current folder if it isn't a git repo).
 2. **Project context** — `PROJECT_CONTEXT.md` in the repo root or `docs/`, and `SYSTEM_CONTEXT.md` in the parent folder or at the path its **System** section names. Note the tech stack, the repos and how they connect.
-3. **Release process** — the `## Delivery and release process` section of either file (from `/ai-sam:setup-release-process`). Note the delivery method, sprint length, sprint naming and release dates.
-4. **Ticket rules** — `TICKET_CONFIG.local.md`, then `TICKET_CONFIG.md` in the repo root, then `~/.claude/ai-sam/TICKET_CONFIG.md`, merged section by section exactly as create-ticket's **Step 0** describes (older `JIRA_CONFIG` names too). Use the `Summary format`, `Acceptance criteria style`, `Templates` and `Board` sections.
-5. **Team agents** — the **Team** section of the repo's `CLAUDE.md` and `.claude/agents/` (from `/ai-sam:create-team`). Their layers (Frontend, Backend, Database, QA and so on) become the sub-task layers in Step 6.
-6. **Standard templates** — when the config has no custom template for a type, use create-ticket's **Standard templates**. They are in `../create-ticket/SKILL.md`, next to this skill's folder.
+3. **Ticket rules** — `TICKET_CONFIG.local.md`, then `TICKET_CONFIG.md` in the repo root, then `~/.claude/ai-sam/TICKET_CONFIG.md`, merged section by section exactly as create-ticket's **Step 0** describes (older `JIRA_CONFIG` names too). Use the `Summary format`, `Acceptance criteria style`, `Templates` and `Board` sections.
+4. **Team agents** — the **Team** section of the repo's `CLAUDE.md` and `.claude/agents/` (from `/ai-sam:create-team`). Their layers (Frontend, Backend, Database, QA and so on) become the sub-task layers in Step 6.
+5. **Standard templates** — when the config has no custom template for a type, use create-ticket's **Standard templates**. They are in `../create-ticket/SKILL.md`, next to this skill's folder.
 
-Say in one line which files you're using. For each one that is missing, say once what it would add, e.g. "No release process found — the sprint plan will use 2-week sprints unless you say otherwise; `/ai-sam:setup-release-process` can save yours."
+Say in one line which files you're using. For each one that is missing, say once what it would add, e.g. "No TICKET_CONFIG.md found — using the standard templates; `/ai-sam:setup-ticket-config` can save your team's format."
 
 ## Step 3 — Understand the document
 
@@ -203,7 +203,15 @@ Order the stories by what blocks what, then by value:
 4. **Core user flow before extras** — the main happy path first, then edge cases, admin screens, reports.
 5. **Risky or unclear work early**, so problems show up while there is still time.
 
-Give each story an order number and a **Depends on** line naming the stories it needs. Check there are no loops (A needs B, B needs A). If there is one, split a story or ask the user which comes first.
+Give each story an order number and a **Depends on** line naming the stories it needs.
+
+Then give every ticket an outline number (used in the chat outline and in local files; never added to tracker summaries):
+
+- **Epic** — `1`, `2`, `3`… in the order their first story is built (Foundations is usually `1`).
+- **Story, Task, Spike** — `<epic>.<n>`, e.g. `1.1`, `1.2`, numbered in build order within the epic.
+- **Sub-task** — `<story>.<n>`, e.g. `1.1.1`, `1.1.2`.
+
+**Depends on** lines name tickets by outline number and summary, e.g. "2.1 Resident can book a plot" Check there are no loops (A needs B, B needs A). If there is one, split a story or ask the user which comes first.
 
 ### 6c — Estimate
 
@@ -211,17 +219,7 @@ Give each story an order number and a **Depends on** line naming the stories it 
 - A story over 13 points is split into smaller stories.
 - Epic total = the sum of its stories.
 
-### 6d — Plan the sprints
-
-Skip this part when the release process says Kanban (no sprints); give the ordered list only.
-
-- **Sprint length** — from the release process, else 2 weeks (listed as a default the user can change).
-- **Velocity** — ask once with the estimates step below. When Jira is connected and the board has closed sprints, suggest the average of the last 3 sprints' completed points as the (Recommended) option.
-- **Fill each sprint** in the order from 6b, up to 80% of velocity (room for bugs and meetings — a default the user can change). Never put a story before the stories it depends on, or in the same sprint as one it depends on when that would overfill the sprint. Never split a story across sprints.
-- **Dates** — use the next sprint's start date from Jira or the release process rules, and the sprint naming. Without them, use "Sprint 1, Sprint 2…" with no dates.
-- **Milestones** — if the document sets a date, say which sprint reaches it, and warn when the plan misses it ("MVP is due 30 Jun; the plan finishes it in Sprint 6, ending 14 Jul").
-
-### 6e — Check coverage
+### 6d — Check coverage
 
 Go back through your Step 3 notes. Every requirement must be in a ticket, in **Already built**, in **Out of scope** or in **Open questions**. Add a ticket for any that isn't.
 
@@ -234,15 +232,14 @@ Show the plan in the chat, outline first, so it is easy to scan:
 
 - **Source:** <document name(s)>
 - **Totals:** <n> epics, <n> stories, <n> sub-tasks, <n> spikes — <n> points
-- **Sprints:** <n> × <length>, at <velocity> points (planning to 80%) — <first start> to <last end>
-- **Defaults used:** <sprint length, 80% load, … — the user can change these>
+- **Defaults used:** <any small choices made for the user — they can change these>
 
-### Order and sprint plan
+### Build order
 
-| # | Ticket | Type | Epic | Points | Depends on | Sprint |
+| Order | No. | Ticket | Type | Epic | Points | Depends on |
 |---|---|---|---|---|---|---|
-| 1 | <summary> | Task | Foundations | 3 | — | Sprint 1 |
-| 2 | <summary> | Story | <epic> | 5 | 1 | Sprint 1 |
+| 1 | 1.1 | <summary> | Task | 1 Foundations | 3 | — |
+| 2 | 2.1 | <summary> | Story | 2 <epic> | 5 | 1.1 |
 
 ### Already built
 - <feature> — <main file>
@@ -253,21 +250,14 @@ Show the plan in the chat, outline first, so it is easy to scan:
 ### Open questions
 - <question> — <document section> — blocks: <ticket #, or nothing>
 
-### Milestone check
-- <milestone> — <on track / at risk, with the sprint>
 ```
 
 Then show the full text of the first 2 stories (with sub-tasks) as samples. The full text of every ticket goes in the file or on the board in Step 8.
 
-First, ask one AskUserQuestion call:
-
-1. **Velocity** — "How many story points does the team finish in a sprint?": the Jira average if found (Recommended), and say they can type a number in **Other**. Skip if Step 6d already has it.
-2. **Story points** — "Are the suggested story points OK?": Keep them (Recommended), Change some (they list the ticket numbers and points in **Other**).
-
-Refill the sprints if the velocity or points changed, then ask — **Is this backlog ready?**:
+Then ask — **Is this backlog ready?** (story points included):
 
 - **Looks good** (Recommended)
-- **Change something** — follow up with likely edits as options (Reorder tickets, Merge or split stories, Change a ticket's text, Move to another sprint) and **Other** for their own. Apply only those changes, show the outline again and ask again.
+- **Change something** — follow up with likely edits as options (Reorder tickets, Merge or split stories, Change a ticket's text, Change story points) and **Other** for their own. Apply only those changes, show the outline again and ask again.
 
 Repeat until the user picks **Looks good**.
 
@@ -282,7 +272,7 @@ Follow create-ticket's **Step 4a** exactly: use the saved `Board` section, check
 Ask — **What should I do with this backlog?**:
 
 - **Create it on <tracker> — <project / board>** (Recommended when a board is connected)
-- **Save as a Markdown file** — to `docs/backlog/<document name in lower-case-with-dashes>-backlog.md` (Recommended when nothing is connected). Say the user can type another path in **Other**.
+- **Save as Markdown files** — one file per ticket in `docs/backlog/<document name in lower-case-with-dashes>/` (Recommended when nothing is connected). Say the user can type another folder in **Other**.
 - **Keep it in the chat only** — show every ticket's full text, then stop.
 
 ### 8c — Create it on the board
@@ -300,24 +290,67 @@ Ask — **What should I do with this backlog?**:
 
    - Spikes and Tasks — the project's Spike type if it has one, else Task.
    - Story points — the tracker's points field when the project has one, else a line in the description.
-   - Planned sprint — a `Planned: Sprint <n>` line in the description. Don't create sprints or move tickets into one; the team does that in sprint planning.
+   - Outline numbers (`1`, `1.1`, `1.1.1`) — leave them out of summaries and descriptions. Use the tracker's parent links for the hierarchy, and its keys (e.g. `ABC-12`) in **Depends on** lines once the tickets exist.
+   - Sprint — leave it empty. Don't create sprints or move tickets into one; the team does that in sprint planning.
    - Description formats — as create-ticket's **Step 4c** point 3 says (Markdown, HTML for Azure DevOps).
    - Add the `Board` section's default labels.
 4. **Show exactly what will be created**: tracker, project, board, the count of each type, how the hierarchy and links map, and the first 3 tickets' fields. Ask — **Create these <n> tickets on <project>?**: Create them (Recommended), Change something. Create only on yes.
 5. **Create them in order**: epics, then stories in backlog order (each under its epic), then sub-tasks, then the dependency links. Shell commands (`az`, `gh`, `glab`) follow create-ticket's **Step 4c** point 5 — summaries and descriptions go through a temporary file outside the repo, never straight on the command line.
 6. **Show progress** every 10 tickets in one line ("Created 20 of 64").
-7. **If creating fails**, stop. Show the error in one line and list what was created (key and summary). Offer: Retry from where it stopped (Recommended), Save the rest as a Markdown file, Stop here. Never delete a ticket that was created.
+7. **If creating fails**, stop. Show the error in one line and list what was created (key and summary). Offer: Retry from where it stopped (Recommended), Save the rest as Markdown files, Stop here. Never delete a ticket that was created.
 
-### 8d — Save as a file
+### 8d — Save as files
 
-1. Create the folder if it doesn't exist. If the file exists, ask: Replace it (Recommended), Save as `<name>-2`.
-2. Write the Step 7 outline, then each epic with its stories and sub-tasks in full, in backlog order. When tickets were also created on the board, put each key next to its summary.
-3. Don't commit the file.
+Write one Markdown file per ticket, in a folder for each epic and a subfolder for each story, numbered `1`, `1.1`, `1.1.1` as in Step 6b. This is for local files only — on a board (8c) use the tracker's own hierarchy and keys, with no numbers in the summaries.
+
+1. **Folder** — `docs/backlog/<document name in lower-case-with-dashes>/`, or the one the user typed. Create it if it doesn't exist. If it already has files, ask: Replace the files in it (Recommended), Save to `<folder>-2`.
+2. **Layout** — `<slug>` is the summary in lower-case-with-dashes, cut to about 50 characters:
+
+   ```text
+   docs/backlog/<document-name>/
+   ├── README.md                                   ← index
+   ├── 1-foundations/
+   │   ├── 1-epic-foundations.md
+   │   └── 1.1-set-up-build-pipeline/
+   │       └── 1.1-task-set-up-build-pipeline.md
+   └── 2-plot-booking/
+       ├── 2-epic-plot-booking.md
+       ├── 2.1-resident-can-book-a-plot/
+       │   ├── 2.1-story-resident-can-book-a-plot.md
+       │   ├── 2.1.1-subtask-fe-booking-form.md
+       │   └── 2.1.2-subtask-be-save-booking-endpoint.md
+       └── 2.2-research-payment-provider/
+           └── 2.2-spike-research-payment-provider.md
+   ```
+
+   | Ticket | Folder | File |
+   |---|---|---|
+   | Epic | `<n>-<slug>/` | `<n>-epic-<slug>.md` inside it |
+   | Story, Task, Spike | `<n>.<m>-<slug>/` inside its epic's folder | `<n>.<m>-<type>-<slug>.md` inside it |
+   | Sub-task | — | `<n>.<m>.<k>-subtask-<slug>.md` in its story's folder |
+
+3. **Each file** — the summary as a `# ` heading, then a short details block, then the ticket text from its template. Links are relative paths to the other files:
+
+   ```markdown
+   # <no.> <summary>
+
+   - **Type:** <Epic / Story / Task / Spike / Sub-task>
+   - **Build order:** <order from 6b> (stories, tasks and spikes only)
+   - **Epic:** [<no.> <epic summary>](<path>) — or **Parent:** [<no.> <story summary>](<path>) for a sub-task
+   - **Depends on:** [<no.> <summary>](<path>), … — or None
+   - **Story points:** <n> (stories, tasks and spikes only)
+   - **Source:** <document name> — section <x.y>, page <n>
+   - **Key:** <tracker key> (only when also created on the board)
+   ```
+
+   An epic's file also lists its stories by number, each linked to its file. A story's file lists its sub-tasks the same way.
+4. **Index** — `README.md` in the top folder: the Step 7 outline, with every ticket in the **Build order** table linked to its file.
+5. Don't commit the files.
 
 ### 8e — Report
 
 Finish with one short block:
 
-- **Created:** <n> epics, <n> stories, <n> sub-tasks on `<project>` — <link to the board or first epic>. Or **Saved to:** `<path>`.
+- **Created:** <n> epics, <n> stories, <n> sub-tasks on `<project>` — <link to the board or first epic>. Or **Saved to:** `<folder>` — <n> epic folders, <n> ticket files and `README.md` (the index).
 - **Project context:** Updated `<path>` / Not changed.
-- **Next:** run `/ai-sam:analyze-ticket <first story key>` on the Sprint 1 stories to check each is ready, and settle the **Open questions** with the product owner.
+- **Next:** run `/ai-sam:analyze-ticket <first story key>` on the first stories in the build order to check each is ready, and settle the **Open questions** with the product owner.

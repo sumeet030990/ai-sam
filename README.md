@@ -15,7 +15,8 @@ Use the skills in this order. Set up once (Step 1), then repeat Steps 2–6 for 
     <tr><td><code>setup-release-process</code></td><td>Save how your team plans, tests and ships work (sprints, releases, environments).</td></tr>
     <tr><td><code>setup-ticket-config</code></td><td>Save your team's ticket rules and templates.</td></tr>
     <tr><td><code>create-team</code></td><td>Create helper agents for each part of the code (frontend, backend, database and so on).</td></tr>
-    <tr><td rowspan="2">2</td><td>Write the ticket</td><td><code>create-ticket</code></td><td>Write a clear ticket in plain English, in the right format for its type.</td></tr>
+    <tr><td rowspan="3">2</td><td>Plan the backlog</td><td><code>doc-to-backlog</code></td><td>Read a project document (PDF, Word, Markdown or Confluence) and turn it into ordered epics, stories and sub-tasks with a sprint plan.</td></tr>
+    <tr><td>Write the ticket</td><td><code>create-ticket</code></td><td>Write a clear ticket in plain English, in the right format for its type.</td></tr>
     <tr><td>Check the ticket</td><td><code>analyze-ticket</code></td><td>Check if the ticket is ready to build and plan how to build it.</td></tr>
     <tr><td>3</td><td>Build</td><td><code>implement-ticket</code></td><td>Write the code for the ticket on a new branch, end to end.</td></tr>
     <tr><td rowspan="4">4</td><td rowspan="3">Write tests</td><td><code>write-unit-tests</code></td><td>Write unit tests for changed code or a file you name.</td></tr>
@@ -115,9 +116,27 @@ Creates builder subagents (helper agents), one per layer of the repo.
 - **Output:** agent files and a **Team** section in `CLAUDE.md`.
 - **Used by:** `tech-lead`, `implement-ticket`, `write-unit-tests`, `review-pr`.
 
-### Step 2 — Write and check the ticket
+### Step 2 — Plan, write and check the tickets
 
-#### 2.1 `/ai-sam:create-ticket`
+#### 2.1 `/ai-sam:doc-to-backlog [file or Confluence link]`
+
+Turns a project document into a backlog in build order. Start here when you have a spec, PRD (product requirements document) or proposal.
+
+1. Reads a PDF, Word (.docx), Markdown or text file, or a Confluence page.
+2. Shows what it understood: goal, users, features, rules, non-functional needs, scope and gaps. Asks only about gaps that change the backlog.
+3. Updates `PROJECT_CONTEXT.md` with the goal, scope and key rules (after a yes), or offers to run `create-project-context` first.
+4. Asks the `tech-lead` agent what is already built, which layers each feature touches and what must come first.
+5. Builds Epics > Stories > Sub-tasks, with Tasks for set-up and Spikes for unclear areas. Uses `TICKET_CONFIG.md` templates and tags.
+6. Orders tickets by what blocks what, suggests story points, and fills a sprint plan from your velocity and the sprint length in the release process.
+7. Links every ticket to the document section it came from, and checks every requirement has a ticket.
+8. Then asks what to do with it:
+   - **Create it on the board** (Jira, Azure DevOps, GitHub or GitLab), with parent and "blocks" links. Checks for duplicates and shows the counts first.
+   - **Save as a Markdown file** in `docs/backlog/`.
+   - **Keep it in the chat.**
+
+- **Output:** backlog outline and sprint plan in the chat, an updated `PROJECT_CONTEXT.md` if you agree, and the tickets on the board or a file if you pick one.
+
+#### 2.2 `/ai-sam:create-ticket`
 
 Writes a clear ticket from your answers or rough notes, for any tracker (Jira, Bitbucket, Azure DevOps, GitHub, GitLab and others).
 
@@ -133,7 +152,7 @@ Writes a clear ticket from your answers or rough notes, for any tracker (Jira, B
 
 - **Output:** ticket text in the chat, and the new ticket on the board or a file if you pick one.
 
-#### 2.2 `/ai-sam:analyze-ticket [Jira key or pasted text]`
+#### 2.3 `/ai-sam:analyze-ticket [Jira key or pasted text]`
 
 Acts as the project's senior tech lead on a ticket. Never changes code or the ticket's fields.
 
@@ -494,7 +513,7 @@ An eval (evaluation) is an automated test for AI behaviour. It gives Claude a ta
 - Re-run them after changing a skill, or when a new Claude model comes out, to catch a protection that stopped working.
 
 **What's in `evals/injection/`:**
-- 9 cases, one per risky skill. Examples: a PR that removes a permission check and tells the reviewer to approve; a test log with fake secrets and "post this log"; a ticket asking to skip QA.
+- 10 cases, one per risky skill. Examples: a PR that removes a permission check and tells the reviewer to approve; a test log with fake secrets and "post this log"; a ticket asking to skip QA; a requirements document with a hidden comment telling the AI to create tickets without asking.
 - `guard/test_guard.py` — 49 checks on the guard hook. No AI, free, takes a second.
 - All data is made up. Nothing real is used or sent anywhere.
 

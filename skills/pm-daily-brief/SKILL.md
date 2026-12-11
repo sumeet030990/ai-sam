@@ -33,7 +33,8 @@ Where it fits:
 1. `/ai-sam:setup-release-process` — release dates and code freeze rules, used here for release risk.
 2. `/ai-sam:create-ticket` and `/ai-sam:analyze-ticket` — tickets are written and checked before the sprint.
 3. `/ai-sam:pm-daily-brief` — every morning during the sprint. (This skill.)
-4. `/ai-sam:smoke-regression-report` — at the end, what QA should retest.
+4. `/ai-sam:sprint-analysis` — the full sprint report, mid-sprint or at the end.
+5. `/ai-sam:smoke-regression-report` — at the end, what QA should retest.
 
 ## Ground rules
 

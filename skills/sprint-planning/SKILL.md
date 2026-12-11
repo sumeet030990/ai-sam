@@ -13,6 +13,7 @@ Plan the next sprint. Find out what is built, what is unfinished and what should
 2. `/ai-sam:sprint-planning` — picks the next sprint's tickets from that backlog and everything else open. (This skill.)
 3. `/ai-sam:analyze-ticket`, then `/ai-sam:implement-ticket` or the `deliver-ticket` agent — build each ticket.
 4. `/ai-sam:pm-daily-brief` — every morning during the sprint.
+5. `/ai-sam:sprint-analysis` — the full sprint report, mid-sprint or at the end. Its velocity and carry-over feed the next plan.
 
 ## Ground rules
 
